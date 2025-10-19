@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App | Comillas Negras</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-align: center;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 20px;
+      width: 350px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 1.8em;
+      color: #cce7ff;
+    }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      outline: none;
+      text-align: center;
+      font-size: 1em;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .weather {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .temp {
+      font-size: 2.5em;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .desc {
+      font-size: 1.2em;
+      text-transform: capitalize;
+    }
+
+    .circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 20px auto;
+      background: radial-gradient(circle, #00c6ff, #0072ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-size: 1.5em;
+      font-weight: bold;
+      box-shadow: 0 0 20px rgba(0, 114, 255, 0.6);
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.9em;
+      color: #bcd2f5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌦️ Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="weather" id="weatherBox">
+      <div class="circle" id="tempCircle">--°</div>
+      <h2 id="cityName">City Name</h2>
+      <p class="desc" id="description">Condition</p>
+      <p id="humidity">Humidity: --%</p>
+      <p id="wind">Wind: -- km/h</p>
+    </div>
+
+    <footer>
+      <p>ProDigy Infotech | Task-05 | Comillas Negras</p>
+    </footer>
+  </div>
+
+  <script>
+    const apiKey = "YOUR_API_KEY_HERE"; // 🔑 Replace with your OpenWeatherMap API key
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        alert("Please enter a city name!");
+        return;
+      }
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("City not found");
+        const data = await response.json();
+        displayWeather(data);
+      } catch (error) {
+        alert("❌ " + error.message);
+      }
+    }
+
+    function displayWeather(data) {
+      document.getElementById("cityName").textContent = data.name;
+      document.getElementById("tempCircle").textContent = `${Math.round(data.main.temp)}°`;
+      document.getElementById("description").textContent = data.weather[0].description;
+      document.getElementById("humidity").textContent = `Humidity: ${data.main.humidity}%`;
+      document.getElementById("wind").textContent = `Wind: ${data.wind.speed} km/h`;
+    }
+
+    // Optional: Fetch user's current location weather
+    window.addEventListener("load", () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const { latitude, longitude } = position.coords;
+          fetchWeatherByLocation(latitude, longitude);
+        });
+      }
+    });
+
+    async function fetchWeatherByLocation(lat, lon) {
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+      const response = await fetch(url);
+      const data = await response.json();
+      displayWeather(data);
+    }
+  </script>
+</body>
+</html>
